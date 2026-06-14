@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El calzado argentino: el golpe</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --fondo:#FAFAF7; --texto:#1A1A1A; --rojo:#C0392B; --apoyo:#9AA0A6;
+    --grilla:#E8E8E4; --azul:#2C6E8F; --arena:#B08D57; --gris:#5A5A5A;
+    --verde:#3F7A57; --tinta:#33312E; --linea:#E0DED7;
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --maxw:920px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--fondo); color:var(--texto);
+    font-family:var(--sans); line-height:1.6;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px;}
+  section{padding:clamp(48px,8vw,86px) 0; border-top:1px solid var(--linea);}
+  section:first-of-type{border-top:none;}
+  h1,h2,h3{font-family:var(--serif); font-weight:600; line-height:1.18; letter-spacing:-.01em;}
+  h1{font-size:clamp(2rem,6vw,3.4rem); margin:.2em 0 .3em;}
+  h2{font-size:clamp(1.5rem,4vw,2.2rem); margin:0 0 .15em;}
+  h3{font-size:clamp(1.05rem,2.6vw,1.3rem); margin:0 0 .5em;}
+  p{margin:.6em 0; font-size:clamp(1rem,2.2vw,1.08rem); color:var(--tinta);}
+  .lede{font-size:clamp(1.1rem,2.7vw,1.3rem); color:var(--gris); max-width:40em;}
+  .eyebrow{font-family:var(--sans); font-size:.78rem; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--rojo); margin:0 0 .8em;}
+  .muted{color:var(--apoyo);}
+  strong{color:var(--texto); font-weight:700;}
+  a{color:var(--rojo); text-decoration:none; border-bottom:1px solid rgba(192,57,43,.3);}
+  a:hover{border-color:var(--rojo);}
+
+  /* Hero */
+  .hero{padding-top:clamp(60px,12vw,120px);}
+  .hero .rule{width:54px; height:3px; background:var(--rojo); margin:1.4em 0;}
+  .byline{font-size:.95rem; color:var(--gris); margin-top:2.2em;}
+  .byline b{font-family:var(--serif); color:var(--texto); font-weight:600;}
+
+  /* KPI grid */
+  .kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--linea); border:1px solid var(--linea); margin-top:2.4em;}
+  .kpi{background:var(--fondo); padding:18px 16px;}
+  .kpi .v{font-family:var(--serif); font-size:clamp(1.6rem,5vw,2.3rem); font-weight:600; line-height:1;}
+  .kpi .v.baja{color:var(--rojo);}
+  .kpi .v.alza{color:var(--tinta);}
+  .kpi .l{font-size:.86rem; font-weight:600; margin-top:.5em;}
+  .kpi .d{font-size:.78rem; color:var(--apoyo); margin-top:.2em; line-height:1.35;}
+
+  /* Chart card */
+  .card{margin:1.8em 0 0;}
+  .chart{width:100%; height:clamp(280px,46vh,400px);}
+  .chart.short{height:clamp(240px,38vh,330px);}
+  .src{font-size:.74rem; color:var(--apoyo); margin-top:.7em; line-height:1.4;}
+  .ctitle{font-size:.96rem; font-weight:700; margin:.2em 0 0;}
+
+  /* Animation controls */
+  .controls{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin:.9em 0 .2em;}
+  .ctrl-btn{font-family:var(--sans); font-size:.84rem; font-weight:600; color:var(--texto);
+    background:#fff; border:1px solid var(--linea); border-radius:999px; padding:6px 14px;
+    cursor:pointer; transition:.15s; display:inline-flex; align-items:center; gap:6px;}
+  .ctrl-btn:hover{border-color:var(--apoyo);}
+  .ctrl-btn.primary{background:var(--rojo); border-color:var(--rojo); color:#fff;}
+  .ctrl-lab{font-size:.74rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--apoyo);}
+  .chip{font-size:.8rem; font-weight:600; color:var(--gris); background:#fff;
+    border:1px solid var(--linea); border-radius:999px; padding:5px 11px; cursor:pointer; transition:.15s;}
+  .chip:hover{border-color:var(--apoyo);}
+  .chip.on{color:#fff; border-color:var(--texto); background:var(--texto);}
+  .chip .dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle;}
+  .sep{width:1px; height:20px; background:var(--linea); margin:0 2px;}
+
+  /* Generic grids of cards */
+  .cols{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:1.6em;}
+  .cols.two{grid-template-columns:repeat(2,1fr);}
+  .panel{background:#fff; border:1px solid var(--linea); border-radius:10px; padding:18px;}
+  .panel.hi{border-color:var(--rojo); box-shadow:0 0 0 1px rgba(192,57,43,.12);}
+  .panel h4{margin:0 0 .5em; font-family:var(--sans); font-size:.95rem; font-weight:700;}
+  .panel ul{margin:.4em 0 0; padding-left:1.1em;}
+  .panel li{font-size:.9rem; color:var(--tinta); margin:.35em 0;}
+  .tag{display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--rojo); margin-bottom:.5em;}
+
+  /* Timeline */
+  .timeline{margin-top:1.8em; border-left:2px solid var(--linea); padding-left:22px;}
+  .tl-item{position:relative; padding:0 0 1.4em;}
+  .tl-item::before{content:""; position:absolute; left:-29px; top:4px; width:12px; height:12px;
+    border-radius:50%; background:var(--rojo); border:3px solid var(--fondo);}
+  .tl-date{font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--rojo);}
+  .tl-title{font-weight:700; margin:.1em 0 .2em;}
+  .tl-detail{font-size:.9rem; color:var(--tinta);}
+
+  /* Stat row */
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:1.6em;}
+  .stat{background:#fff; border:1px solid var(--linea); border-radius:10px; padding:18px;}
+  .stat .v{font-family:var(--serif); font-size:clamp(1.5rem,4.5vw,2rem); font-weight:600; color:var(--rojo);}
+  .stat .u{font-size:.82rem; font-weight:700; margin-top:.2em;}
+  .stat .d{font-size:.8rem; color:var(--apoyo); margin-top:.35em; line-height:1.4;}
+
+  .callout{background:#fff; border:1px solid var(--linea); border-left:3px solid var(--rojo);
+    border-radius:8px; padding:16px 18px; margin-top:1.6em; font-size:.96rem; color:var(--tinta);}
+
+  /* Pinza (síntesis) */
+  .pinza{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:18px; margin-top:2em;}
+  .pinza .side{background:#fff; border:1px solid var(--linea); border-radius:12px; padding:20px;}
+  .pinza .side h4{margin:0 0 .6em; font-family:var(--sans); font-size:1rem;}
+  .pinza .side ul{margin:0; padding-left:1.1em;} .pinza .side li{font-size:.9rem; margin:.4em 0; color:var(--tinta);}
+  .pinza .mid{font-family:var(--serif); font-weight:600; text-align:center; color:var(--rojo);
+    font-size:.92rem; line-height:1.3;}
+  .pinza .arrow{font-size:1.6rem; color:var(--rojo);}
+
+  /* Footer / fuentes */
+  footer{border-top:1px solid var(--linea); padding:40px 0 70px;}
+  .fuentes{list-style:none; padding:0; margin:1em 0 0; columns:2; column-gap:30px;}
+  .fuentes li{font-size:.8rem; color:var(--apoyo); margin:0 0 .7em; break-inside:avoid; line-height:1.4;}
+  .sign{font-family:var(--serif); font-size:1.05rem; color:var(--texto); margin-top:1.4em;}
+
+  @media (max-width:720px){
+    .kpis{grid-template-columns:repeat(2,1fr);}
+    .cols,.cols.two,.stats{grid-template-columns:1fr;}
+    .pinza{grid-template-columns:1fr; }
+    .pinza .arrow{transform:rotate(90deg);}
+    .fuentes{columns:1;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ░░ 00 · PORTADA ░░ -->
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow" id="m-eyebrow"></p>
+    <h1 id="m-titulo"></h1>
+    <div class="rule"></div>
+    <p class="lede" id="m-subtitulo"></p>
+    <div class="kpis" id="portada-kpis"></div>
+    <p class="byline" id="m-byline"></p>
+  </div>
+</section>
+
+<!-- ░░ 01 · ACTIVIDAD ░░ -->
+<section id="actividad">
+  <div class="wrap">
+    <p class="eyebrow">01 · Actividad</p>
+    <h2>La producción se desploma mientras el campo y la energía vuelan</h2>
+    <p class=”lede”>La actividad de la industria del calzado tras el cambio de gobierno está sufriendo una contracción aún más aguda que el promedio del sector industrial. Desde el pico en el 2023, la caída se estima en un <strong>32%</strong>. Las razones encontradas se dividen en tres partes: una de corto plazo, una de mediano y una de largo. La de corto plazo es la <strong>caída del consumo</strong> producto del plan de estabilización. La de mediano plazo es la <strong>quita de la protección frente a las importaciones</strong>. Y por último, la de largo plazo es la <strong>suba de los costos en dólares</strong> producto de la apreciación del tipo de cambio que genera (y va a generar) la actividad extractiva.</p>
+
+    <div class="card">
+      <p class="ctitle">Producción de calzado vs. industria total — índice (media móvil 12m)</p>
+      <div class="chart" id="ch-ipi"></div>
+      <p class="src" id="ch-ipi-fuente"></p>
+    </div>
+
+    <p id="t-holandesa" style="margin-top:2.4em;"></p>
+    <div class="card">
+      <p class="ctitle">Enfermedad holandesa: extractivos vs. industria — <span id="hol-base"></span>, re-indexadas a 100</p>
+      <div class="chart" id="ch-hol"></div>
+      <p class="src" id="ch-hol-fuente"></p>
+    </div>
+
+    <div class="card">
+      <p class="ctitle">Y no está solo: los rubros hermanos también caen — variación acumulada del IPI (<span id="rubros-titulo-periodo"></span>)</p>
+      <div class="chart short" id="ch-rubros"></div>
+      <p class="src" id="rubros-periodo"></p>
+      <p class="src" id="ch-rubros-fuente"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ░░ 02 · IMPORTACIONES ░░ -->
+<section id="importaciones">
+  <div class="wrap">
+    <p class="eyebrow">02 · La apertura importadora</p>
+    <h2>Entraron más zapatos que nunca</h2>
+    <p class="lede" id="t-impo"></p>
+
+    <div class="card">
+      <p class="ctitle">Importaciones de calzado — CIF anual (US$ millones)</p>
+      <div class="chart" id="ch-impo"></div>
+      <p class="src" id="ch-impo-fuente"></p>
+    </div>
+
+    <div class="cols two">
+      <div class="card" style="margin-top:0">
+        <p class="ctitle">De dónde vienen: origen 2025 (% en CIF)</p>
+        <div class="chart short" id="ch-compo"></div>
+        <p class="src" id="ch-compo-fuente"></p>
+      </div>
+      <div class="card" style="margin-top:0">
+        <p class="ctitle">Más volumen, más barato — precio implícito (FOB US$/kg)</p>
+        <div class="chart short" id="ch-usdkg"></div>
+        <p class="src" id="ch-usdkg-fuente"></p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2.6em;">Cómo se desarmó la protección</h3>
+    <div class="timeline" id="timeline"></div>
+    <div class="cols" id="barreras"></div>
+    <div class="callout" id="nota-ensamblado"></div>
+  </div>
+</section>
+
+<!-- ░░ 03 · PRECIOS ░░ -->
+<section id="precios">
+  <div class="wrap">
+    <p class="eyebrow">03 · Precios y márgenes</p>
+    <h2>El precio del calzado, en su piso de la década</h2>
+    <p class="lede" id="t-precios"></p>
+    <div class="card">
+      <p class="ctitle">Precio relativo del rubro (indumentaria y calzado ÷ nivel general) — nov-2023 = 100</p>
+      <div class="chart" id="ch-precios"></div>
+      <p class="src" id="ch-precios-fuente"></p>
+    </div>
+    <div class="callout">La baja de precios <strong>perjudica al productor</strong>. La competencia importada reprime los precios de venta y <strong>comprime el margen</strong>.</div>
+  </div>
+</section>
+
+<!-- ░░ 04 · SALARIOS ░░ -->
+<section id="salarios">
+  <div class="wrap">
+    <p class="eyebrow">04 · Salarios</p>
+    <h2>Bajos en pesos, caros en dólares</h2>
+    <p class="lede">Producto de un plan de estabilización <strong>sin un acuerdo de precios y salarios</strong>, la paritaria fijó los salarios reales en un nivel similar al del segundo semestre del 2024. La expectativa del acuerdo es que el nivel de actividad retomaría los senderos previos a la devaluación de dic 2024. Sin embargo, <strong>eso estuvo lejos de suceder</strong>: el consumo no presentó una recuperación tan rápida como los salarios, aumentó la importación y los salarios en dólares se mantuvieron en un nivel que <strong>hace prácticamente imposible la competencia</strong>. Esto se agrava aún más cuando se analiza la pata del crédito y la impositiva. El costo en actividad cuando el sector cae en la cuenta que el nivel de salarios acordado es insostenible es <strong>mucho mayor y abrupto</strong> a comparación de si hubiese habido un acuerdo de precios y salarios en el plan de estabilización.</p>
+
+    <div class="cols two">
+      <div class="card" style="margin-top:0">
+        <p class="ctitle">Salario real del sector — ene-2023 = 100</p>
+        <div class="chart short" id="ch-sal-real"></div>
+        <p class="src" id="ch-sal-real-fuente"></p>
+      </div>
+      <div class="card" style="margin-top:0">
+        <p class="ctitle">Costo laboral mensual en US$ — promedio sectorial (cargado)</p>
+        <div class="chart short" id="ch-sal-usd"></div>
+        <p class="src" id="ch-sal-usd-fuente"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="ctitle">Costo laboral mensual cargado por operario — comparación regional (US$)</p>
+      <div class="chart short" id="ch-costo"></div>
+    </div>
+    <p class="src" id="costo-nota"></p>
+  </div>
+</section>
+
+<!-- ░░ 05 · TRIBUTOS ░░ -->
+<section id="tributos">
+  <div class="wrap">
+    <p class="eyebrow">05 · El costo argentino</p>
+    <h2>Una mochila de impuestos que la competencia no carga</h2>
+    <p class="lede" id="t-tributos"></p>
+    <div class="cols two" id="tributos-cards"></div>
+    <div class="callout" id="t-porque"></div>
+  </div>
+</section>
+
+<!-- ░░ 06 · CRÉDITO ░░ -->
+<section id="credito">
+  <div class="wrap">
+    <p class="eyebrow">06 · Crédito</p>
+    <h2>¿Es caro financiarse hoy? Sí — ~<span id="cred-ratio"></span>× más que en Chile</h2>
+    <p class="lede" id="t-credito"></p>
+    <div class="card">
+      <p class="ctitle">Tasa real ex-ante del crédito comercial (Fisher) — situación actual</p>
+      <div class="chart short" id="ch-credito"></div>
+    </div>
+    <p class="src" id="credito-nota"></p>
+  </div>
+</section>
+
+<!-- ░░ 07 · SÍNTESIS ░░ -->
+<section id="sintesis">
+  <div class="wrap">
+    <p class="eyebrow">07 · Síntesis</p>
+    <h2>La pinza de márgenes</h2>
+    <p class="lede">El productor queda apretado entre dos fuerzas que actúan a la vez.</p>
+    <div class="pinza">
+      <div class="side">
+        <h4>↓ Ingresos / precios</h4>
+        <ul>
+          <li>Apertura importadora: volumen récord de calzado.</li>
+          <li>Aranceles 35% → 20%; kits/partes 0%.</li>
+          <li>Precio relativo del rubro en mínimos.</li>
+        </ul>
+      </div>
+      <div class="mid"><div class="arrow">→</div>Productor<div class="arrow">←</div></div>
+      <div class="side">
+        <h4>↑ Costos en dólares</h4>
+        <ul>
+          <li>Súper peso: costo laboral en USD que se dispara.</li>
+          <li>Ingresos Brutos en cascada (inexistente en vecinos).</li>
+          <li>Crédito real prohibitivo para el capital de trabajo.</li>
+        </ul>
+      </div>
+    </div>
+    <p>El sector se encuentra inmerso en una <strong>recesión de la que es difícil de salir</strong>. Se redujo la protección <strong>sin un alivio tributario correspondiente</strong>. Pero el escenario a futuro tampoco es alentador, ya que los dólares esperados por el boom extractivo conducen a un peso apreciado, elevando <strong>los costos en dólares incluso en el largo plazo</strong>. Fácilmente va a entrar el calzado proveniente de los países asiáticos frente a esta nueva estructura de costos. <strong>La cancha está desnivelada, y va a estar peor</strong>. La pregunta que surge es si es posible bajar tanto los impuestos para permitir la competencia frente a los salarios en dólares del sector.</p>
+    <p>Frente a un gobierno que <strong>prioriza la baja de inflación antes que los márgenes del sector del calzado</strong>, lo que es de esperarse es una reducción continua de las barreras a la importación. Si eso no se hace de la mano con <strong>reformas tributarias y acceso al crédito</strong>, la actividad del sector necesariamente va a sufrir una depresión. <strong>La decisión fue asumir la depresión</strong> con tal de conseguir una baja de precios, acomodándolos con los internacionales.</p>
+    <p>Dado este contexto, el productor individual se encuentra en una situación en la que <strong>o hace algo o cierra la fábrica</strong>. Las recomendaciones son las siguientes:</p>
+    <ul>
+      <li>En el corto plazo: ver la posibilidad de <strong>importar kits / partes cuyo arancel desapareció</strong>, bajando los costos de producción. <strong>Buscar nuevos mercados</strong>: las plataformas de e-commerce son clave para una ventaja de corto plazo para aumentar la facturación, alcance y visibilidad.</li>
+      <li>En el mediano plazo: <strong>fortalecer la marca</strong> mediante acciones de marketing en redes y en carteleras en zonas con alta relevancia comercial (por ejemplo, Once, Córdoba Capital). Esto permite la diferenciación del producto en la percepción del consumidor, y lo hace menos sustituible frente a los importados. <strong>Una marca fuerte es resiliente.</strong></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="eyebrow">Fuentes</p>
+    <ul class="fuentes" id="fuentes"></ul>
+    <p class="sign">— <span id="sign-autor"></span></p>
+    <p class="src" id="sign-meta"></p>
+  </div>
+</footer>
+
+<script>
+const DATA = {"meta": {"titulo": "Análisis sectorial: industria del calzado en Argentina", "subtitulo": "Qué aplastó a la industria del calzado entre 2024 y 2026", "autor": "Lic. Martín Basualdo", "fecha": "Junio 2026"}, "portada_kpis": [{"valor": "−32%", "label": "Producción de calzado", "detalle": "desde el pico de 2023-03", "tono": "baja"}, {"valor": "23.705 t", "label": "Importaciones 2025", "detalle": "récord en volumen y FOB (US$491 M, +21%)", "tono": "alza"}, {"valor": "−35%", "label": "Precio relativo del rubro", "detalle": "mínimo de la década (2026-03) vs nov-2023", "tono": "baja"}, {"valor": "US$1.411", "label": "Costo laboral en US$", "detalle": "~1,7× Chile y ~2,3× Brasil (mensual cargado)", "tono": "alza"}, {"valor": "~5×", "label": "Crédito real vs Chile", "detalle": "lo que cuesta financiarse de más", "tono": "alza"}, {"valor": "≈50%", "label": "Impuestos en el precio final", "detalle": "del precio del calzado, según el sector", "tono": "alza"}], "actividad": {"ipi": {"fechas": ["2016-12-01", "2017-01-01", "2017-02-01", "2017-03-01", "2017-04-01", "2017-05-01", "2017-06-01", "2017-07-01", "2017-08-01", "2017-09-01", "2017-10-01", "2017-11-01", "2017-12-01", "2018-01-01", "2018-02-01", "2018-03-01", "2018-04-01", "2018-05-01", "2018-06-01", "2018-07-01", "2018-08-01", "2018-09-01", "2018-10-01", "2018-11-01", "2018-12-01", "2019-01-01", "2019-02-01", "2019-03-01", "2019-04-01", "2019-05-01", "2019-06-01", "2019-07-01", "2019-08-01", "2019-09-01", "2019-10-01", "2019-11-01", "2019-12-01", "2020-01-01", "2020-02-01", "2020-03-01", "2020-04-01", "2020-05-01", "2020-06-01", "2020-07-01", "2020-08-01", "2020-09-01", "2020-10-01", "2020-11-01", "2020-12-01", "2021-01-01", "2021-02-01", "2021-03-01", "2021-04-01", "2021-05-01", "2021-06-01", "2021-07-01", "2021-08-01", "2021-09-01", "2021-10-01", "2021-11-01", "2021-12-01", "2022-01-01", "2022-02-01", "2022-03-01", "2022-04-01", "2022-05-01", "2022-06-01", "2022-07-01", "2022-08-01", "2022-09-01", "2022-10-01", "2022-11-01", "2022-12-01", "2023-01-01", "2023-02-01", "2023-03-01", "2023-04-01", "2023-05-01", "2023-06-01", "2023-07-01", "2023-08-01", "2023-09-01", "2023-10-01", "2023-11-01", "2023-12-01", "2024-01-01", "2024-02-01", "2024-03-01", "2024-04-01", "2024-05-01", "2024-06-01", "2024-07-01", "2024-08-01", "2024-09-01", "2024-10-01", "2024-11-01", "2024-12-01", "2025-01-01", "2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01", "2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01"], "calzado_mm": [165.14, 164.75, 161.98, 159.49, 154.8, 151.98, 148.43, 148.64, 145.29, 143.43, 141.69, 141.71, 141.79, 141.76, 141.37, 140.27, 141.48, 140.98, 140.82, 138.65, 136.95, 135.79, 135.68, 133.96, 133.87, 133.62, 133.46, 131.26, 129.73, 128.9, 128.38, 128.98, 128.24, 126.92, 126.61, 125.23, 124.2, 124.04, 123.15, 118.88, 107.83, 99.79, 97.82, 96.42, 95.1, 92.95, 90.52, 89.24, 89.46, 88.42, 87.0, 92.01, 102.77, 109.22, 113.01, 115.59, 118.01, 122.54, 127.01, 132.02, 136.98, 137.98, 141.59, 144.83, 148.98, 153.82, 158.47, 159.35, 161.93, 163.67, 164.1, 166.12, 166.1, 167.83, 168.52, 170.42, 168.29, 169.42, 167.11, 168.86, 169.39, 168.98, 169.47, 168.44, 165.85, 164.72, 163.02, 157.81, 156.38, 154.13, 151.41, 150.41, 149.36, 147.52, 145.42, 143.53, 144.4, 145.49, 145.76, 145.85, 145.49, 143.49, 142.83, 140.32, 136.92, 133.86, 130.85, 126.81, 123.22, 119.92, 117.18, 115.52], "industria_mm": [117.06, 116.86, 115.45, 114.34, 111.75, 110.5, 109.33, 108.97, 107.3, 106.05, 105.62, 105.08, 104.53, 104.26, 104.09, 103.09, 103.42, 103.57, 103.19, 102.28, 101.82, 101.26, 100.44, 99.19, 98.23, 97.6, 97.32, 95.92, 94.31, 93.14, 92.05, 91.45, 90.45, 88.9, 88.13, 87.64, 87.15, 86.46, 85.69, 82.53, 76.57, 70.98, 68.46, 66.07, 63.61, 61.85, 59.88, 58.53, 58.35, 57.78, 57.25, 60.05, 65.14, 68.72, 71.2, 73.7, 76.11, 78.58, 81.15, 84.19, 86.59, 87.0, 87.86, 89.08, 91.08, 93.36, 95.09, 94.69, 94.75, 94.62, 93.94, 93.62, 92.61, 92.96, 93.11, 93.71, 93.42, 93.92, 93.86, 94.94, 95.29, 95.54, 96.26, 96.14, 95.08, 94.33, 93.51, 91.5, 90.19, 89.39, 87.81, 87.8, 88.05, 87.86, 87.85, 87.67, 89.21, 90.46, 91.17, 91.85, 92.46, 91.97, 92.17, 91.33, 90.12, 89.09, 87.73, 86.22, 84.74, 83.5, 82.39, 81.69], "yoy_calzado": [null, -4.64, -20.79, -14.55, -27.87, -18.63, -25.85, 1.85, -20.27, -11.81, -11.65, 0.21, 0.88, -0.37, -3.67, -7.54, 9.95, -4.08, -1.54, -18.71, -12.9, -8.38, -0.85, -12.92, -1.03, -3.19, -1.5, -16.35, -11.44, -7.0, -5.22, 6.42, -6.53, -10.32, -2.35, -11.98, -11.6, -2.08, -8.87, -37.8, -93.59, -73.2, -20.66, -14.02, -12.32, -18.87, -18.96, -12.52, 2.81, -13.97, -15.5, 71.32, 1421.48, 218.87, 50.28, 29.96, 25.73, 48.96, 43.0, 56.11, 61.93, 15.56, 46.64, 26.94, 36.08, 51.51, 40.96, 7.9, 21.81, 12.63, 2.85, 14.52, -0.09, 23.34, 6.05, 12.46, -13.57, 7.92, -14.44, 14.54, 3.67, -2.69, 3.23, -6.46, -19.97, -12.41, -14.1, -30.35, -10.49, -14.66, -19.87, -7.28, -7.04, -12.14, -13.32, -12.67, 8.34, 13.64, 2.64, 0.76, -2.95, -15.31, -6.04, -19.5, -24.58, -23.06, -21.94, -31.05, -31.92, -36.31, -25.91, -13.76], "kpi": {"pico_valor": 170.4, "pico_fecha": "2023-03", "ult_valor": 115.5, "ult_fecha": "2026-03", "caida_pct": -32.2}}, "holandesa": {"base": "2023-01", "desde": "ene-2023", "hasta": "mar-2026", "fechas": ["2023-01-01", "2023-02-01", "2023-03-01", "2023-04-01", "2023-05-01", "2023-06-01", "2023-07-01", "2023-08-01", "2023-09-01", "2023-10-01", "2023-11-01", "2023-12-01", "2024-01-01", "2024-02-01", "2024-03-01", "2024-04-01", "2024-05-01", "2024-06-01", "2024-07-01", "2024-08-01", "2024-09-01", "2024-10-01", "2024-11-01", "2024-12-01", "2025-01-01", "2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01", "2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01"], "series": [{"nombre": "Minas y canteras", "valores": [100.0, 100.8, 101.5, 102.1, 102.7, 103.4, 104.1, 104.7, 105.4, 105.9, 106.6, 107.3, 107.9, 108.8, 109.4, 110.2, 110.9, 111.2, 111.7, 112.3, 113.1, 113.9, 114.6, 115.3, 116.1, 116.6, 117.1, 117.5, 118.0, 119.1, 120.3, 121.3, 122.1, 122.8, 123.5, 124.5, 125.5, 126.5, 128.1], "cambio_pct": 28.0, "es_calzado": false}, {"nombre": "Agro y ganadería", "valores": [100.0, 99.4, 97.5, 92.0, 82.9, 77.2, 76.2, 76.1, 76.0, 76.1, 76.3, 76.9, 77.5, 77.7, 78.7, 84.1, 93.2, 98.7, 100.4, 100.7, 100.9, 101.0, 101.1, 101.7, 101.8, 102.0, 102.6, 103.5, 104.4, 105.0, 105.1, 105.1, 105.2, 105.3, 105.7, 108.0, 109.5, 110.0, 111.8], "cambio_pct": 12.0, "es_calzado": false}, {"nombre": "Industria manufacturera", "valores": [100.0, 99.9, 100.2, 100.3, 100.2, 99.8, 99.5, 99.3, 99.0, 98.9, 98.5, 97.5, 96.7, 96.1, 94.3, 93.0, 91.8, 90.1, 89.6, 89.1, 88.6, 88.4, 88.3, 88.9, 89.3, 89.6, 89.9, 90.4, 90.8, 91.4, 91.3, 90.9, 90.9, 90.6, 89.9, 89.6, 89.4, 88.8, 89.1], "cambio_pct": -11.0, "es_calzado": false}, {"nombre": "Economía (EMAE total)", "valores": [100.0, 100.0, 100.0, 99.6, 99.0, 98.5, 98.4, 98.4, 98.4, 98.4, 98.3, 98.0, 97.7, 97.5, 96.8, 96.6, 96.8, 96.5, 96.5, 96.2, 96.0, 96.0, 96.1, 96.6, 97.1, 97.5, 98.0, 98.6, 99.1, 99.6, 99.8, 100.0, 100.4, 100.6, 100.6, 100.9, 101.0, 100.8, 101.3], "cambio_pct": 1.0, "es_calzado": false}, {"nombre": "Calzado", "valores": [100.0, 100.4, 101.5, 100.3, 100.9, 99.6, 100.6, 100.9, 100.7, 101.0, 100.4, 98.8, 98.1, 97.1, 94.0, 93.2, 91.8, 90.2, 89.6, 89.0, 87.9, 86.6, 85.5, 86.0, 86.7, 86.8, 86.9, 86.7, 85.5, 85.1, 83.6, 81.6, 79.8, 78.0, 75.6, 73.4, 71.5, 69.8, 68.8], "cambio_pct": -31.0, "es_calzado": true}]}, "rubros": {"items": [{"etiqueta": "Calzado (sub-sector)", "cambio_pct": -31.2, "afin": true, "es_calzado": true}, {"etiqueta": "Textiles", "cambio_pct": -27.5, "afin": true, "es_calzado": false}, {"etiqueta": "Minerales no metálicos", "cambio_pct": -23.9, "afin": false, "es_calzado": false}, {"etiqueta": "Productos de metal", "cambio_pct": -23.4, "afin": false, "es_calzado": false}, {"etiqueta": "Maquinaria y equipo", "cambio_pct": -23.2, "afin": false, "es_calzado": false}, {"etiqueta": "Caucho y plástico", "cambio_pct": -22.0, "afin": true, "es_calzado": false}, {"etiqueta": "Metales básicos", "cambio_pct": -16.8, "afin": false, "es_calzado": false}, {"etiqueta": "Prendas, cuero y calzado", "cambio_pct": -12.1, "afin": true, "es_calzado": false}, {"etiqueta": "Vehículos y autopartes", "cambio_pct": -11.5, "afin": false, "es_calzado": false}, {"etiqueta": "Madera, papel e impresión", "cambio_pct": -11.1, "afin": false, "es_calzado": false}, {"etiqueta": "Reciclaje y reparación", "cambio_pct": -10.5, "afin": false, "es_calzado": false}, {"etiqueta": "Muebles y otras ind.", "cambio_pct": -8.2, "afin": false, "es_calzado": false}, {"etiqueta": "Química", "cambio_pct": -5.9, "afin": false, "es_calzado": false}, {"etiqueta": "Tabaco", "cambio_pct": -3.0, "afin": false, "es_calzado": false}, {"etiqueta": "Alimentos y bebidas", "cambio_pct": -2.8, "afin": false, "es_calzado": false}, {"etiqueta": "Petróleo y combustibles", "cambio_pct": 11.5, "afin": false, "es_calzado": false}, {"etiqueta": "Otro equipo de transporte", "cambio_pct": 16.6, "afin": false, "es_calzado": false}], "periodo": {"desde": "ene-2023", "hasta": "mar-2026"}}}, "importaciones": {"anios": [2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026], "anio_parcial": 2026, "toneladas": [439.0, 2161.0, 3009.0, 3098.0, 3053.0, 10861.0, 12505.0, 8605.0, 7833.0, 9024.0, 7005.0, 8113.0, 6100.0, 7598.0, 9944.0, 12200.0, 11532.0, 10043.0, 7716.0, 10068.0, 15422.0, 16360.0, 16543.0, 23705.0, 6302.0], "cif_musd": [6.2, 29.8, 41.6, 47.7, 51.4, 188.9, 245.3, 179.8, 184.1, 250.4, 187.8, 224.9, 167.1, 204.1, 285.8, 344.5, 302.6, 228.3, 159.7, 225.2, 388.7, 460.3, 423.6, 510.8, 124.7], "fob_musd": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 222.5, 155.6, 212.9, 366.9, 448.4, 407.3, 491.2, 121.1], "fob_por_kg": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 22.2, 20.2, 21.1, 23.8, 27.4, 24.6, 20.7, 19.2], "composicion": [{"etiqueta": "6402.99.90 - Caucho/plást. los demás", "ton": 13042.0, "share_pct": 55.0}, {"etiqueta": "6404.11.00 - Deportivo textil", "ton": 7352.0, "share_pct": 31.0}, {"etiqueta": "6402.19.00 - Deportivo caucho/plast.", "ton": 1666.0, "share_pct": 7.0}, {"etiqueta": "6402.91 - Cana alta caucho/plast.", "ton": 1341.0, "share_pct": 5.7}, {"etiqueta": "6403.40.00 - Seguridad cuero", "ton": 193.0, "share_pct": 0.8}, {"etiqueta": "6403.19.00 - Deportivo cuero", "ton": 95.0, "share_pct": 0.4}, {"etiqueta": "6401.10.00 - Seguridad impermeable", "ton": 17.0, "share_pct": 0.1}], "kpi": {"rec_anio": 2025, "rec_ton": 23705.0, "var_25_24_pct": 43.0, "ton_2023": 16360.0, "fob_musd_2025": 491.0, "fob_record_anio": 2025, "fob_record_musd": 491.0, "es_fob_record_2025": true, "var_fob_25_24_pct": 21.0, "fobkg_2023": 27.4, "fobkg_2025": 20.7, "var_fobkg_25_23_pct": -24.0}, "origen_2025": [{"pais": "Viet Nam", "cif_musd": 161.0, "pct": 31.5}, {"pais": "Indonesia", "cif_musd": 137.1, "pct": 26.8}, {"pais": "Brasil", "cif_musd": 114.8, "pct": 22.5}, {"pais": "China", "cif_musd": 58.7, "pct": 11.5}, {"pais": "Resto", "cif_musd": 39.1, "pct": 7.7}]}, "precios": {"fechas": ["2016-12-01", "2017-01-01", "2017-02-01", "2017-03-01", "2017-04-01", "2017-05-01", "2017-06-01", "2017-07-01", "2017-08-01", "2017-09-01", "2017-10-01", "2017-11-01", "2017-12-01", "2018-01-01", "2018-02-01", "2018-03-01", "2018-04-01", "2018-05-01", "2018-06-01", "2018-07-01", "2018-08-01", "2018-09-01", "2018-10-01", "2018-11-01", "2018-12-01", "2019-01-01", "2019-02-01", "2019-03-01", "2019-04-01", "2019-05-01", "2019-06-01", "2019-07-01", "2019-08-01", "2019-09-01", "2019-10-01", "2019-11-01", "2019-12-01", "2020-01-01", "2020-02-01", "2020-03-01", "2020-04-01", "2020-05-01", "2020-06-01", "2020-07-01", "2020-08-01", "2020-09-01", "2020-10-01", "2020-11-01", "2020-12-01", "2021-01-01", "2021-02-01", "2021-03-01", "2021-04-01", "2021-05-01", "2021-06-01", "2021-07-01", "2021-08-01", "2021-09-01", "2021-10-01", "2021-11-01", "2021-12-01", "2022-01-01", "2022-02-01", "2022-03-01", "2022-04-01", "2022-05-01", "2022-06-01", "2022-07-01", "2022-08-01", "2022-09-01", "2022-10-01", "2022-11-01", "2022-12-01", "2023-01-01", "2023-02-01", "2023-03-01", "2023-04-01", "2023-05-01", "2023-06-01", "2023-07-01", "2023-08-01", "2023-09-01", "2023-10-01", "2023-11-01", "2023-12-01", "2024-01-01", "2024-02-01", "2024-03-01", "2024-04-01", "2024-05-01", "2024-06-01", "2024-07-01", "2024-08-01", "2024-09-01", "2024-10-01", "2024-11-01", "2024-12-01", "2025-01-01", "2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01", "2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01"], "precio_relativo": [89.4, 87.1, 85.2, 86.1, 87.6, 87.9, 87.6, 85.1, 83.4, 84.9, 85.5, 85.4, 83.5, 81.4, 79.0, 80.6, 81.6, 81.5, 80.1, 77.6, 74.9, 77.2, 77.0, 76.3, 75.3, 72.7, 70.8, 72.0, 74.0, 74.2, 73.6, 72.2, 71.7, 74.1, 75.2, 75.3, 74.3, 73.5, 73.7, 74.3, 74.3, 78.7, 82.1, 83.2, 82.8, 85.2, 87.2, 87.7, 87.4, 85.1, 84.5, 89.3, 91.0, 89.9, 90.2, 88.6, 89.4, 91.6, 93.0, 94.4, 95.3, 93.9, 92.8, 96.3, 99.8, 100.5, 100.9, 101.9, 104.7, 109.1, 109.6, 109.1, 108.0, 104.2, 101.6, 103.2, 105.5, 105.4, 103.7, 100.4, 97.5, 100.1, 102.5, 100.0, 93.4, 86.7, 82.1, 82.1, 82.7, 82.2, 80.7, 78.8, 77.2, 79.2, 80.5, 80.1, 79.2, 76.9, 75.5, 76.1, 76.9, 76.4, 75.6, 73.5, 71.9, 71.9, 72.0, 70.6, 69.4, 67.2, 65.3, 65.1, 65.5], "yoy_prendas": [null, null, null, null, null, null, null, null, null, null, null, null, 16.6, 16.9, 16.4, 17.4, 16.9, 17.1, 18.3, 19.6, 20.8, 27.7, 31.4, 32.7, 33.1, 33.3, 35.4, 38.3, 41.1, 43.1, 43.1, 43.8, 47.8, 47.4, 47.0, 50.1, 51.9, 54.4, 56.6, 53.1, 46.3, 52.2, 59.3, 63.9, 62.5, 57.0, 59.3, 58.1, 60.0, 60.5, 61.2, 71.5, 79.1, 70.0, 65.0, 61.7, 63.6, 63.9, 62.2, 62.8, 64.6, 66.3, 67.2, 67.3, 73.4, 79.6, 83.6, 96.7, 109.0, 118.0, 121.5, 122.4, 120.8, 120.6, 121.7, 118.8, 120.7, 124.7, 121.4, 110.3, 108.9, 118.6, 127.1, 139.1, 169.4, 194.8, 204.2, 208.4, 205.0, 193.4, 189.2, 185.2, 166.7, 144.4, 130.0, 113.0, 84.5, 63.7, 53.4, 44.6, 36.9, 33.5, 30.6, 27.3, 24.4, 19.7, 17.4, 15.8, 15.3, 15.6, 15.1, 13.4, 12.7], "yoy_general": [null, null, null, null, null, null, null, null, null, null, null, null, 24.8, 25.0, 25.4, 25.4, 25.5, 26.3, 29.5, 31.2, 34.4, 40.5, 45.9, 48.5, 47.6, 49.3, 51.3, 54.7, 55.8, 57.3, 55.8, 54.4, 54.5, 53.5, 50.5, 52.1, 53.8, 52.9, 50.3, 48.4, 45.6, 43.4, 42.8, 42.4, 40.7, 36.6, 37.2, 35.8, 36.1, 38.5, 40.7, 42.6, 46.3, 48.8, 50.2, 51.8, 51.4, 52.5, 52.1, 51.2, 50.9, 50.7, 52.3, 55.1, 58.0, 60.7, 64.0, 71.0, 78.5, 83.0, 88.0, 92.4, 94.8, 98.8, 102.5, 104.3, 108.8, 114.2, 115.6, 113.4, 124.4, 138.3, 142.7, 160.9, 211.4, 254.2, 276.2, 287.9, 289.4, 276.4, 271.5, 263.4, 236.7, 209.0, 193.0, 166.0, 117.8, 84.5, 66.9, 55.9, 47.3, 43.5, 39.4, 36.6, 33.6, 31.8, 31.3, 31.4, 31.5, 32.4, 33.1, 32.6, 32.4], "kpi": {"ult_valor": 65.0, "ult_fecha": "2026-04", "caida_vs_base_pct": 35.0, "min_valor": 65.1, "min_fecha": "2026-03", "yoy_prendas_ult": 13.0, "yoy_general_ult": 32.0}}, "salarios": {"real": {"fechas": ["2023-12-01", "2024-01-01", "2024-02-01", "2024-03-01", "2024-04-01", "2024-05-01", "2024-06-01", "2024-07-01", "2024-08-01", "2024-09-01", "2024-10-01", "2024-11-01", "2024-12-01", "2025-01-01", "2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01", "2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01", "2026-05-01", "2026-06-01", "2026-07-01", "2026-08-01", "2026-09-01"], "conv_real": [92.1, 100.0, 95.7, 98.4, 101.2, 107.9, 113.5, 115.8, 117.7, 118.3, 119.6, 121.1, 122.1, 119.5, 121.3, 119.3, 118.4, 118.9, 119.3, 119.4, 119.6, 119.5, 120.1, 119.0, 117.4, 114.2, 112.6, 115.0, 112.1, null, null, null, null, null], "conv_total_ars": [255194.0, 334304.0, 362375.0, 413413.0, 463023.0, 514011.0, 565412.0, 600365.0, 635318.0, 660730.0, 686301.0, 711694.0, 737101.0, 737101.0, 766585.0, 781917.0, 797248.0, 812580.0, 828832.0, 845408.0, 862317.0, 879563.0, 905196.0, 918829.0, 932463.0, 932463.0, 946096.0, 999096.0, 999096.0, 999096.0, 1011208.0, 1086208.0, 1111208.0, 1111208.0], "real_fechas": ["2023-01-01", "2023-02-01", "2023-03-01", "2023-04-01", "2023-05-01", "2023-06-01", "2023-07-01", "2023-08-01", "2023-09-01", "2023-10-01", "2023-11-01", "2023-12-01", "2024-01-01", "2024-02-01", "2024-03-01", "2024-04-01", "2024-05-01", "2024-06-01", "2024-07-01", "2024-08-01", "2024-09-01", "2024-10-01", "2024-11-01", "2024-12-01", "2025-01-01", "2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01", "2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01"], "real_idx24": [100.0, 81.0, 96.6, 79.9, 79.4, 127.9, 83.6, 84.6, 87.2, 86.6, 82.9, 66.1, 54.8, 48.4, 70.6, 72.6, 77.4, 81.4, 83.1, 84.4, 84.8, 85.8, 86.9, 87.6, 85.7, 87.1, 85.6, 84.9, 85.3, 85.6, 85.7, 85.8, 85.7, 85.1, 84.3, 83.2, 80.8, 79.7, 78.4, 76.4], "empalme_fechas": ["2007-01-01", "2007-02-01", "2007-03-01", "2007-04-01", "2007-05-01", "2007-06-01", "2007-07-01", "2007-08-01", "2007-09-01", "2007-10-01", "2007-11-01", "2007-12-01", "2008-01-01", "2008-02-01", "2008-03-01", "2008-04-01", "2008-05-01", "2008-06-01", "2008-07-01", "2008-08-01", "2008-09-01", "2008-10-01", "2008-11-01", "2008-12-01", "2009-01-01", "2009-02-01", "2009-03-01", "2009-04-01", "2009-05-01", "2009-06-01", "2009-07-01", "2009-08-01", "2009-09-01", "2009-10-01", "2009-11-01", "2009-12-01", "2010-01-01", "2010-02-01", "2010-03-01", "2010-04-01", "2010-05-01", "2010-06-01", "2010-07-01", "2010-08-01", "2010-09-01", "2010-10-01", "2010-11-01", "2010-12-01", "2011-01-01", "2011-02-01", "2011-03-01", "2011-04-01", "2011-05-01", "2011-06-01", "2011-07-01", "2011-08-01", "2011-09-01", "2011-10-01", "2011-11-01", "2011-12-01", "2012-01-01", "2012-02-01", "2012-03-01", "2012-04-01", "2012-05-01", "2012-06-01", "2012-07-01", "2012-08-01", "2012-09-01", "2012-10-01", "2012-11-01", "2012-12-01", "2013-01-01", "2013-02-01", "2013-03-01", "2013-04-01", "2013-05-01", "2013-06-01", "2013-07-01", "2013-08-01", "2013-09-01", "2013-10-01", "2013-11-01", "2013-12-01", "2014-01-01", "2014-02-01", "2014-03-01", "2014-04-01", "2014-05-01", "2014-06-01", "2014-07-01", "2014-08-01", "2014-09-01", "2014-10-01", "2014-11-01", "2014-12-01", "2015-01-01", "2015-02-01", "2015-03-01", "2015-04-01", "2015-05-01", "2015-06-01", "2015-07-01", "2015-08-01", "2015-09-01", "2015-10-01", "2015-11-01", "2015-12-01", "2016-01-01", "2016-02-01", "2016-03-01", "2016-04-01", "2016-05-01", "2016-06-01", "2016-07-01", "2016-08-01", "2016-09-01", "2016-10-01", "2016-11-01", "2016-12-01", "2017-01-01", "2017-02-01", "2017-03-01", "2017-04-01", "2017-05-01", "2017-06-01", "2017-07-01", "2017-08-01", "2017-09-01", "2017-10-01", "2017-11-01", "2017-12-01", "2018-01-01", "2018-02-01", "2018-03-01", "2018-04-01", "2018-05-01", "2018-06-01", "2018-07-01", "2018-08-01", "2018-09-01", "2018-10-01", "2018-11-01", "2018-12-01", "2019-01-01", "2019-02-01", "2019-03-01", "2019-04-01", "2019-05-01", "2019-06-01", "2019-07-01", "2019-08-01", "2019-09-01", "2019-10-01", "2019-11-01", "2019-12-01", "2020-01-01", "2020-02-01", "2020-03-01", "2020-04-01", "2020-05-01", "2020-06-01", "2020-07-01", "2020-08-01", "2020-09-01", "2020-10-01", "2020-11-01", "2020-12-01", "2021-01-01", "2021-02-01", "2021-03-01", "2021-04-01", "2021-05-01", "2021-06-01", "2021-07-01", "2021-08-01", "2021-09-01", "2021-10-01", "2021-11-01", "2021-12-01", "2022-01-01", "2022-02-01", "2022-03-01", "2022-04-01", "2022-05-01", "2022-06-01", "2022-07-01", "2022-08-01", "2022-09-01", "2022-10-01", "2022-11-01", "2022-12-01", "2023-01-01", "2023-02-01", "2023-03-01", "2023-04-01", "2023-05-01", "2023-06-01", "2023-07-01", "2023-08-01", "2023-09-01", "2023-10-01", "2023-11-01", "2023-12-01", "2024-01-01", "2024-02-01", "2024-03-01", "2024-04-01", "2024-05-01", "2024-06-01", "2024-07-01", "2024-08-01", "2024-09-01", "2024-10-01", "2024-11-01", "2024-12-01", "2025-01-01", "2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01", "2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01", "2026-05-01", "2026-06-01", "2026-07-01", "2026-08-01", "2026-09-01"], "empalme_ars": [1467.0, 1261.0, 1438.0, 1399.0, 1501.0, 2171.0, 1573.0, 1576.0, 1500.0, 1667.0, 1586.0, 2626.0, 1758.0, 1668.0, 1663.0, 1838.0, 1900.0, 2616.0, 1912.0, 1852.0, 1887.0, 2052.0, 1924.0, 3238.0, 2047.0, 1916.0, 2006.0, 2103.0, 2121.0, 3003.0, 2256.0, 2136.0, 2339.0, 2583.0, 2459.0, 3655.0, 2394.0, 2321.0, 2666.0, 2577.0, 2780.0, 3942.0, 2849.0, 2938.0, 2961.0, 2938.0, 3132.0, 5030.0, 3397.0, 3166.0, 3485.0, 3867.0, 3867.0, 5562.0, 3787.0, 3952.0, 3902.0, 4127.0, 4256.0, 6917.0, 4445.0, 4232.0, 4627.0, 4894.0, 5187.0, 7645.0, 5292.0, 5346.0, 4935.0, 6087.0, 5746.0, 9166.0, 5779.0, 5752.0, 5882.0, 6593.0, 6872.0, 9439.0, 6791.0, 6659.0, 6573.0, 7391.0, 7046.0, 12039.0, 7351.0, 7435.0, 7464.0, 8193.0, 8839.0, 12501.0, 9133.0, 8606.0, 8926.0, 9372.0, 9115.0, 14797.0, 9783.0, 9879.0, 10687.0, 10673.0, 10529.0, 16724.0, 12008.0, 11345.0, 11944.0, 11936.0, 11873.0, 21387.0, 12127.0, 13515.0, 14820.0, 13644.0, 13989.0, 23029.0, 15701.0, 16174.0, 15788.0, 16015.0, 16036.0, 27315.0, 19289.0, 16634.0, 20046.0, 19255.0, 21270.0, 29162.0, 20803.0, 20682.0, 21433.0, 22267.0, 25442.0, 34933.0, 24265.0, 21905.0, 22859.0, 22156.0, 25675.0, 33431.0, 25744.0, 26503.0, 35841.0, 42997.0, 30675.0, 53638.0, 26638.0, 26448.0, 30721.0, 31367.0, 32708.0, 49323.0, 33548.0, 34396.0, 34751.0, 54510.0, 38548.0, 63251.0, 40376.0, 39610.0, 44522.0, 34245.0, 33267.0, 55913.0, 38770.0, 39493.0, 42141.0, 45854.0, 50062.0, 81865.0, 54340.0, 50932.0, 59850.0, 57607.0, 57050.0, 92028.0, 66364.0, 66478.0, 68014.0, 73955.0, 75458.0, 127639.0, 88769.0, 77591.0, 99680.0, 90092.0, 95424.0, 150463.0, 112032.0, 120829.0, 123025.0, 126168.0, 142777.0, 246316.0, 190293.0, 164286.0, 211124.0, 189346.0, 202577.0, 345888.0, 240476.0, 273615.0, 318058.0, 341845.0, 369179.0, 369179.0, 369179.0, 369179.0, 598068.0, 669837.0, 743599.0, 817959.0, 868524.0, 919089.0, 955852.0, 992844.0, 1029579.0, 1066335.0, 1066335.0, 1108988.0, 1131168.0, 1153347.0, 1175527.0, 1199038.0, 1223018.0, 1247480.0, 1272429.0, 1292151.0, 1311873.0, 1331597.0, 1331597.0, 1351319.0, 1373019.0, 1373019.0, 1373019.0, 1462874.0, 1462874.0, 1462874.0, 1462874.0], "factor_empalme": 1.45, "kpi": {"pico_valor": 122.1, "pico_fecha": "2024-12", "ult_valor": 112.1, "ult_fecha": "2026-04", "caida_pct": -8.2}}, "usd": {"fechas": ["2023-12-01", "2024-01-01", "2024-02-01", "2024-03-01", "2024-04-01", "2024-05-01", "2024-06-01", "2024-07-01", "2024-08-01", "2024-09-01", "2024-10-01", "2024-11-01", "2024-12-01", "2025-01-01", "2025-02-01", "2025-03-01", "2025-04-01", "2025-05-01", "2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01"], "bruto_usd": [316.0, 406.0, 431.0, 482.0, 530.0, 576.0, 622.0, 647.0, 672.0, 685.0, 697.0, 708.0, 714.0, 700.0, 718.0, 728.0, 679.0, 719.0, 702.0, 660.0, 648.0, 615.0, 624.0, 647.0, 648.0, 640.0, 662.0, 714.0, 712.0], "cargado_usd": [455.0, 585.0, 622.0, 696.0, 764.0, 831.0, 897.0, 933.0, 968.0, 987.0, 1005.0, 1021.0, 1030.0, 1009.0, 1036.0, 1050.0, 978.0, 1037.0, 1013.0, 952.0, 935.0, 887.0, 900.0, 933.0, 934.0, 923.0, 954.0, 1029.0, 1027.0], "kpi": {"ini_fecha": "2023-12", "ini_cargado": 455.0, "ult_fecha": "2026-04", "ult_cargado": 1027.0, "var_pct": 126.0}, "empalme_fechas": ["2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04"], "empalme_cargado": [1467.0, 1203.0, 1457.0, 1219.0, 1222.0, 1941.0, 1208.0, 1127.0, 1310.0, 1408.0, 1475.0, 659.0, 646.0, 634.0, 1006.0, 1105.0, 1202.0, 1298.0, 1350.0, 1401.0, 1428.0, 1453.0, 1477.0, 1490.0, 1460.0, 1499.0, 1519.0, 1415.0, 1500.0, 1465.0, 1378.0, 1353.0, 1283.0, 1285.0, 1332.0, 1333.0, 1318.0, 1363.0, 1414.0, 1411.0]}, "comparativa": [{"pais": "Argentina", "usd": 1411.0, "destacado": true}, {"pais": "Brasil", "usd": 620, "destacado": false}, {"pais": "Chile", "usd": 852, "destacado": false}]}, "tributos": {"comparativa": [{"pais": "Argentina", "destacado": true, "sistema": "Ingresos Brutos (cascada)", "detalle": "Plurifásico y acumulativo: grava cada eslabón sin devolver crédito fiscal. Penaliza las cadenas largas y “exporta impuestos”."}, {"pais": "Chile", "destacado": false, "sistema": "Patente sobre activos", "detalle": "Se tributa sobre el capital propio, no sobre las ventas: no castiga el volumen ni la cantidad de eslabones."}, {"pais": "Brasil", "destacado": false, "sistema": "ICMS (IVA estatal)", "detalle": "No acumulativo: permite descontar el impuesto de los insumos. Complejo, pero sin efecto cascada."}], "datos": [{"valor": "37", "unidad": "tributos", "detalle": "que enfrenta una PyME (18 nacionales + 8 provinciales + 11 municipales), según IARAF."}, {"valor": "4,7%", "unidad": "del valor agregado", "detalle": "presión efectiva de Ingresos Brutos sobre la industria (vs. 1,5% de alícuota legal), según UIPBA."}, {"valor": "≈50%", "unidad": "del precio final", "detalle": "del calzado corresponde a impuestos, según estimaciones del sector."}], "insumos": {"brasil": {"de": 47, "a": 59}, "chile": {"de": 57, "a": 64}, "anio_de": 2025, "anio_a": 2026}, "super_peso": "El tipo de cambio real volvió a niveles de 2017 (cercanos a los de la convertibilidad): un “súper peso” traccionado por las exportaciones récord de energía y agro que aprecian la moneda y encarecen, en dólares, todo lo que se produce localmente."}, "credito": {"fisher": {"argentina": {"nominal": 59.0, "inflacion_esp": 31.0, "real": 21.0}, "chile": {"nominal": 8.3, "inflacion_esp": 4.0, "real": 4.1}}, "ratio": 5}, "regulatorio": {"timeline": [{"fecha": "2024", "titulo": "Desarme de barreras burocráticas", "detalle": "Fin del SIRA/SEDI y de las licencias no automáticas (LNA); se deroga la DJCP, el canal rojo obligatorio y los valores criterio."}, {"fecha": "Mar 2025", "titulo": "Decreto 236/2025 — baja de aranceles", "detalle": "Arancel de calzado y ropa 35% → 20%; kits/partes a 0%; telas 26% → 18%. Vuelve a niveles previos a 2007."}, {"fecha": "Abr 2026", "titulo": "Resolución 531/2026 — antidumping", "detalle": "Se elimina el antidumping a los kits de calzado deportivo desmontado. El esquema pasa a premiar el ensamblado."}], "barreras": [{"tipo": "Aranceles", "puntos": ["Calzado terminado: 35% → 20% (Dto. 236/2025).", "Kits “desmontados” y partes (capelladas): 0%.", "Insumos textiles: telas 26% → 18%; hilados a 12–16%."]}, {"tipo": "Parancelarias (financieras)", "puntos": ["Antidumping: valor FOB mínimo por par contra el calzado chino.", "Tasa de estadística 3% s/ CIF + percepciones (IVA, Ganancias, IIBB).", "Hasta ~90% del FOB se adelanta en el puerto: drena capital de trabajo."]}, {"tipo": "Burocráticas / técnicas", "puntos": ["Fin del SIRA/SEDI y de las licencias no automáticas (LNA).", "Se deroga la DJCP y el canal rojo obligatorio de aduana.", "Etiquetado: control ex-post (en góndola), ya no en frontera."]}], "nota_ensamblado": "El esquema quedó híbrido: protege al calzado de vestir/cuero pero abre los kits deportivos (0% + sin antidumping). Premia el ensamblado de piezas importadas por sobre la producción nacional integrada."}, "fuentes": [{"tema": "Baja de aranceles (Dto. 236/2025)", "fuente": "Argentina.gob.ar / Boletín Oficial / Infobae (31-mar-2025)", "url": "https://www.argentina.gob.ar/noticias/el-gobierno-nacional-baja-impuestos-de-importacion-ropa-calzado-y-telas"}, {"tema": "Súper peso / TC real en niveles de 2017", "fuente": "La Nación / Infobae (may-2026)", "url": "https://www.lanacion.com.ar/economia/el-tipo-de-cambio-real-volvio-a-los-niveles-de-2017-nid26052026/"}, {"tema": "Costo argentino: insumos más caros que en vecinos", "fuente": "Infobae (07-abr-2026)", "url": "https://www.infobae.com/economia/2026/04/07/el-costo-argentino-golpea-a-la-industria-6-de-cada-10-insumos-cuestan-mas-que-en-brasil-chile-y-paraguay/"}, {"tema": "37 tributos PyME (Vademécum)", "fuente": "IARAF (ene-2026) / La Nación", "url": "https://www.iaraf.org/index.php/informes-economicos/area-fiscal/703-informe-economico-2026-01-25"}, {"tema": "Ingresos Brutos: efecto cascada", "fuente": "Chequeado / UIPBA-La Nación", "url": "https://chequeado.com/el-explicador/ingresos-brutos-que-es-y-como-funciona-este-impuesto-que-representa-casi-el-80-de-la-recaudacion-provincial-y-grava-a-toda-la-cadena-productiva/"}, {"tema": "Costo laboral en el calzado (regional)", "fuente": "Emol — Radiografía a la industria del calzado", "url": "https://www.emol.com/noticias/Economia/2019/03/15/941226/Radiografia-a-la-industria-del-calzado-en-Chile-Mano-de-obra-en-el-pais-cuesta-mas-del-doble-que-en-Brasil.html"}, {"tema": "Cargas patronales Chile (Seg. Cesantía, SIS, Mutual)", "fuente": "Dirección del Trabajo Chile / Ministerio del Trabajo", "url": "https://www.dt.gob.cl/portal/1626/w3-article-60063.html"}, {"tema": "Costo laboral cargado Argentina (+44,2%)", "fuente": "Calculadora de Costo Laboral 2026 — servidos.ar", "url": "https://servidos.ar/calculadora-costo-laboral"}, {"tema": "Crédito comercial Chile (TPM/EEE)", "fuente": "Banco Central de Chile / BancoEstado", "url": "https://www.bcentral.cl/en/areas/statistics/monetary-and-financial-statistics/interest-rates"}, {"tema": "Tasas de interés a empresas (Argentina)", "fuente": "BCRA / SSPM (datos.gob.ar)", "url": "https://www.bcra.gob.ar/"}], "fuentes_graficos": {"ch-ipi": "Fuente: INDEC — IPI Manufacturero (calzado y total industria).", "ch-hol": "Fuente: INDEC — EMAE sectorial e IPI Manufacturero. «Minas y canteras» incluye petróleo y gas.", "ch-rubros": "Fuente: INDEC — IPI Manufacturero.", "ch-impo": "Fuente: INDEC COMEX — importaciones (capítulo 64, calzado).", "ch-compo": "Fuente: INDEC COMEX — importaciones (CIF por país de origen).", "ch-usdkg": "Fuente: INDEC COMEX — importaciones (FOB, disponible desde 2019).", "ch-precios": "Fuente: INDEC — IPC Nacional (base dic-2016=100).", "ch-sal-real": "Fuente: CEP XXI/SIPA y paritaria CCT 652/12 (UTICRA-FAICA); deflactor IPC INDEC.", "ch-sal-usd": "Fuente: CEP XXI/SIPA y paritaria CCT 652/12; TC oficial mayorista (BCRA, com. A3500)."}};
+
+const P = {
+  rojo:'#C0392B', texto:'#1A1A1A', apoyo:'#9AA0A6', grilla:'#E8E8E4', fondo:'#FAFAF7',
+  azul:'#2C6E8F', arena:'#B08D57', gris:'#7A7A74', verde:'#3F7A57', tinta:'#33312E'
+};
+const charts = [];
+const fmt = n => (n==null?'—':n.toLocaleString('es-AR'));
+const el = id => document.getElementById(id);
+
+// Redondea [lo,hi] a límites "lindos" y devuelve un paso de tick limpio,
+// para que el eje Y no muestre los min/max crudos (ej. 79.4735999…, 48.1964).
+function niceBounds(lo, hi){
+  let range = hi - lo;
+  if(!(range > 0)) range = Math.abs(hi) || 1;
+  const rawStep = range / 4;                       // apuntamos a ~4-5 ticks
+  const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / mag;
+  const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+  return {
+    min: Math.floor(lo / step) * step,
+    max: Math.ceil(hi / step) * step,
+    interval: step,
+  };
+}
+
+function baseOpt(){
+  return {
+    grid:{left:6,right:16,top:30,bottom:24,containLabel:true},
+    textStyle:{fontFamily:'system-ui,-apple-system,Segoe UI,sans-serif', color:P.tinta},
+    tooltip:{trigger:'axis', confine:true,
+      backgroundColor:'#fff', borderColor:P.grilla, textStyle:{color:P.texto, fontSize:12}},
+    xAxis:{type:'category', boundaryGap:false,
+      axisLine:{lineStyle:{color:P.grilla}}, axisTick:{show:false},
+      axisLabel:{color:P.apoyo, fontSize:11, hideOverlap:true}},
+    yAxis:{type:'value', splitLine:{lineStyle:{color:P.grilla}},
+      axisLabel:{color:P.apoyo, fontSize:11}},
+  };
+}
+
+/* ── Componente de gráfico animado (line/bar) con controles ── */
+function animado(domId, cfg){
+  const dom = el(domId);
+  const chart = echarts.init(dom, null, {renderer:'canvas'});
+  charts.push(chart);
+  const N = cfg.fechas.length;
+  let t = N, timer = null, foco = cfg.focoInicial ?? 0;
+  const SPEED_MS = 120;
+
+  // barra de controles
+  const bar = document.createElement('div'); bar.className='controls';
+  const btnPlay = mkBtn('▶ Animar','primary');
+  const btnReset = mkBtn('↺','');
+  bar.appendChild(btnPlay); bar.appendChild(btnReset);
+  let serieChips=[];
+  if(cfg.series.length>1 && cfg.chipsFoco!==false){
+    bar.appendChild(sep()); bar.appendChild(lab('Foco'));
+    serieChips = cfg.series.map((s,i)=>{
+      const c=mkChip(s.nombre, i===foco);
+      c.innerHTML = '<span class="dot" style="background:'+(s.color||P.rojo)+'"></span>'+s.nombre;
+      c.onclick=()=>{foco=i; serieChips.forEach((x,j)=>x.classList.toggle('on', j===i)); render();};
+      return c;
+    });
+    serieChips.forEach(c=>bar.appendChild(c));
+  }
+  dom.parentNode.insertBefore(bar, dom.nextSibling);
+
+  function mkBtn(txt,cls){const b=document.createElement('button'); b.className='ctrl-btn '+cls; b.textContent=txt; return b;}
+  function mkChip(txt,on){const c=document.createElement('button'); c.className='chip'+(on?' on':''); c.textContent=txt; return c;}
+  function lab(txt){const s=document.createElement('span'); s.className='ctrl-lab'; s.textContent=txt; return s;}
+  function sep(){const s=document.createElement('span'); s.className='sep'; return s;}
+
+  function serieData(s, upto){
+    return s.valores.map((v,i)=> i<upto ? v : null);
+  }
+  // Muestra markLines verticales (xAxis) solo cuando la animación ya pasó esa fecha.
+  // mlShown evita re-disparar la animación de entrada en frames posteriores al primero.
+  let mlShown = false;
+  function markLineForFrame(ml){
+    if(!ml||!ml.data) return ml;
+    const vis=ml.data.filter(d=>{
+      const xCheck = Array.isArray(d) ? (d[0]&&d[0].xAxis) : d.xAxis;
+      if(xCheck!==undefined){
+        const idx=cfg.fechas.indexOf(String(xCheck));
+        return idx<0||t>idx;
+      }
+      return true;
+    });
+    if(!vis.length){ mlShown=false; return undefined; }
+    const first=!mlShown; mlShown=true;
+    return {...ml, data:vis, animationDuration: first?800:0};
+  }
+  // Rango fijo del eje Y (todos los datos) para no rescalar durante la animación.
+  // Redondeamos a límites "lindos" para que el eje no muestre los min/max crudos
+  // (ej. 126.58399999999999) y los ticks queden en números enteros.
+  const _allVals = cfg.series.flatMap(s=>(s.valores||[]).filter(v=>v!=null&&isFinite(v)));
+  let _yFixedMin = null, _yFixedMax = null, _yInterval = null;
+  if(_allVals.length){
+    const lo = Math.min(..._allVals), hi = Math.max(..._allVals);
+    const pad = (hi - lo) * 0.08 || 5;
+    const nb = niceBounds(lo - pad, hi + pad);
+    _yFixedMin = nb.min;
+    _yFixedMax = nb.max;
+    _yInterval = nb.interval;
+  }
+
+  function render(){
+    const o = baseOpt();
+    if(cfg.yFmt) o.yAxis.axisLabel.formatter = cfg.yFmt;
+    if(cfg.yAxis) Object.assign(o.yAxis, cfg.yAxis);
+    // Fijar rango completo (salvo que cfg.yAxis ya lo sobreescriba explícitamente)
+    if(_yFixedMin !== null && o.yAxis.min === undefined) o.yAxis.min = _yFixedMin;
+    if(_yFixedMax !== null && o.yAxis.max === undefined) o.yAxis.max = _yFixedMax;
+    if(_yInterval !== null && o.yAxis.interval === undefined && o.yAxis.minInterval === undefined)
+      o.yAxis.interval = _yInterval;
+    o.grid.right = 90;   // espacio para endLabel al borde derecho
+    o.xAxis.data = cfg.fechas;
+    if(cfg.tipo==='bar') o.xAxis.boundaryGap = true;
+    o.series = cfg.series.map((s,i)=>{
+      const esFoco = (cfg.series.length>1) && (i===foco);
+      const col = s.color || P.rojo;
+      if(cfg.tipo==='bar'){
+        return {name:s.nombre, type:'bar', data: serieData(s,t),
+          itemStyle:{color: (idx)=>col, borderRadius:[3,3,0,0]},
+          colorBy:'data',
+          // color por barra vía itemStyle.color callback no soportado en data; usar barras simples
+          };
+      }
+      return {
+        name:s.nombre, type:'line', smooth:true, showSymbol:false,
+        data: serieData(s,t),
+        lineStyle:{color:col, width: esFoco?3.4:1.7, type:s.dash?'dashed':'solid', opacity: esFoco?1:.8},
+        z: esFoco?5:2,
+        markLine: (esFoco||cfg.series.length===1) ? markLineForFrame(cfg.markLine) : undefined,
+        endLabel:{show:(esFoco||cfg.series.length===1||cfg.endLabelAll), formatter:s.nombre, color:col, fontSize:11, fontWeight: esFoco?700:400},
+      };
+    });
+    // barras: color por dato
+    if(cfg.tipo==='bar' && cfg.colores){
+      o.series = [{type:'bar', data: cfg.fechas.map((f,i)=> i<t ? ({value:cfg.series[0].valores[i],
+        itemStyle:{color:cfg.colores[i], borderRadius:[3,3,0,0]}}) : null),
+        markLine: markLineForFrame(cfg.markLine)}];
+    }
+    chart.setOption(o, true);
+  }
+  function play(){
+    stop(); btnPlay.textContent='⏸ Pausa';
+    if(t>=N) t=0;
+    timer = setInterval(()=>{
+      t++; render();
+      if(t>=N){ stop(); btnPlay.textContent='▶ Animar'; }
+    }, SPEED_MS);
+  }
+  function stop(){ if(timer){clearInterval(timer); timer=null;} }
+  btnPlay.onclick=()=>{ if(timer){stop(); btnPlay.textContent='▶ Animar';} else play(); };
+  btnReset.onclick=()=>{ stop(); btnPlay.textContent='▶ Animar'; t=N; render(); };
+
+  render();
+  // autoplay al entrar en viewport (una vez)
+  let lanzado=false;
+  new IntersectionObserver((ents)=>{
+    ents.forEach(e=>{ if(e.isIntersecting && !lanzado){ lanzado=true; t=0; play(); } });
+  },{threshold:.4}).observe(dom);
+  return chart;
+}
+
+/* ── Gráfico estático simple (barras horizontales / barras) ── */
+function estatico(domId, opt){
+  const chart = echarts.init(el(domId)); chart.setOption(opt); charts.push(chart); return chart;
+}
+
+/* ════ RENDER ════ */
+function render(){
+  const m = DATA.meta;
+  el('m-eyebrow').textContent = m.fecha + ' · Informe sectorial';
+  el('m-titulo').textContent = m.titulo;
+  el('m-subtitulo').textContent = m.subtitulo;
+  el('m-byline').innerHTML = 'Por <b>'+m.autor+'</b> · '+m.fecha;
+  el('sign-autor').textContent = m.autor;
+  el('sign-meta').textContent = m.subtitulo + ' · ' + m.fecha;
+
+  // Portada KPIs
+  el('portada-kpis').innerHTML = DATA.portada_kpis.map(k=>(
+    '<div class="kpi"><div class="v '+k.tono+'">'+k.valor+'</div>'+
+    '<div class="l">'+k.label+'</div><div class="d">'+k.detalle+'</div></div>'
+  )).join('');
+
+  renderActividad();
+  renderImportaciones();
+  renderPrecios();
+  renderSalarios();
+  renderTributos();
+  renderCredito();
+  renderCierre();
+  renderFuentes();
+  renderFuentesGraficos();
+}
+
+function renderActividad(){
+  const a = DATA.actividad;
+  const k = a.ipi.kpi;
+  // IPI calzado vs industria
+  animado('ch-ipi', {
+    fechas:a.ipi.fechas, tipo:'line',
+    series:[
+      {nombre:'Calzado', valores:a.ipi.calzado_mm, color:P.rojo},
+      {nombre:'Industria total', valores:a.ipi.industria_mm, color:P.gris},
+    ],
+    focoInicial:0,
+    endLabelAll:true,
+    markLine:{silent:true, symbol:'none',
+      data:[
+        {xAxis: k.pico_fecha+'-01', lineStyle:{color:P.apoyo,type:'dotted'}, label:{formatter:'pico', color:P.apoyo, fontSize:10}},
+        [{xAxis: k.ult_fecha+'-01', yAxis: k.pico_valor, symbol:'none',
+          lineStyle:{color:P.rojo, type:'solid', width:1.5},
+          label:{show:true, formatter:'−'+Math.round(Math.abs(k.caida_pct))+'%\ndesde el pico',
+            position:'middle', offset:[-58, 0], rotate:0, color:P.rojo, fontSize:11, fontWeight:700,
+            backgroundColor:'rgba(250,250,247,0.9)', padding:[4,7], borderRadius:4}},
+         {xAxis: k.ult_fecha+'-01', yAxis: k.ult_valor, symbol:'arrow', symbolSize:8, label:{show:false}}],
+      ]},
+  });
+
+  // Enfermedad holandesa
+  el('hol-base').textContent = a.holandesa.desde + ' → ' + a.holandesa.hasta;
+  el('t-holandesa').innerHTML = 'Mientras la <strong>minería</strong> y el <strong>agro</strong> se disparan, '+
+    'la industria y el calzado quedan atrás. Ese boom extractivo trae dólares, aprecia el peso '+
+    'y le quita competitividad a lo que se produce para competir — el mecanismo de la '+
+    '<strong>enfermedad holandesa</strong>.';
+  const colHol = {'Minería':P.azul,'Agro y ganadería':P.arena,'Industria manufacturera':P.gris,
+    'Economía (EMAE total)':P.apoyo,'Calzado':P.rojo};
+  animado('ch-hol', {
+    fechas:a.holandesa.fechas, tipo:'line',
+    series:a.holandesa.series.map(s=>({nombre:s.nombre, valores:s.valores,
+      color:colHol[s.nombre]||P.gris, dash:s.nombre.indexOf('EMAE')>=0})),
+    focoInicial:a.holandesa.series.findIndex(s=>s.es_calzado),
+    endLabelAll:true,
+  });
+
+  // Rubros hermanos (barras horizontales estáticas)
+  const r = a.rubros.items;
+  const rp = a.rubros.periodo;
+  el('rubros-titulo-periodo').textContent = `${rp.desde} → ${rp.hasta}`;
+  el('rubros-periodo').textContent = `Variación acumulada ${rp.desde} → ${rp.hasta}, sobre el promedio móvil de 12 meses (deseacionalizado). Cada barra es el cambio del IPI del sector entre ${rp.desde} y ${rp.hasta}.`;
+  estatico('ch-rubros', Object.assign(baseOpt(),{
+    grid:{left:6,right:40,top:10,bottom:10,containLabel:true},
+    xAxis:{type:'value', axisLabel:{formatter:'{value}%', color:P.apoyo,fontSize:11},
+      splitLine:{lineStyle:{color:P.grilla}}},
+    yAxis:{type:'category', data:r.map(x=>x.etiqueta),
+      axisLine:{show:false}, axisTick:{show:false}, axisLabel:{color:P.tinta, fontSize:10.5}},
+    tooltip:{trigger:'axis', valueFormatter:v=>Math.round(v)+'%'},
+    series:[{type:'bar', data:r.map(x=>({value:x.cambio_pct,
+      itemStyle:{color: x.es_calzado?P.rojo : (x.afin?'#D98C84':P.apoyo), borderRadius:3}})),
+      label:{show:true, position:'right', formatter:p=>Math.round(p.value)+'%', color:P.apoyo, fontSize:9.5}}],
+  }));
+}
+
+function renderImportaciones(){
+  const im = DATA.importaciones, k = im.kpi;
+  el('t-impo').innerHTML = 'En 2025 entró un <strong>récord histórico</strong> de '+fmt(k.rec_ton)+
+    ' toneladas (+'+k.var_25_24_pct+'% vs 2024) y —incorporando el calzado de caucho/plástico '+
+    '(NCM 6402.99.90)— también marcó <strong>récord en dólares</strong>: FOB de US$'+k.fob_musd_2025+
+    ' M (+'+k.var_fob_25_24_pct+'% vs 2024). El origen es en su amplia mayoría asiático. El precio <strong>FOB/kg cayó '+Math.abs(k.var_fobkg_25_23_pct)+
+    '%</strong> vs 2023: el grueso es <strong>deflación generalizada</strong> (todos los orígenes '+
+    '—liderados por Brasil— vendieron más barato), más que la rotación hacia proveedores asiáticos '+
+    'más baratos, que pesa de forma secundaria.';
+
+  const desde2016 = im.anios.indexOf(2016) >= 0 ? im.anios.indexOf(2016) : im.anios.findIndex(y=>y>=2016);
+  const anios = im.anios.slice(desde2016).map(String);
+  const cifVals = im.cif_musd.slice(desde2016);
+  const colores = im.anios.slice(desde2016).map(y=> y==im.kpi.rec_anio ? P.rojo : (y>=im.anio_parcial ? '#D8D5CE' : P.apoyo));
+  animado('ch-impo', {
+    fechas:anios, tipo:'bar',
+    series:[{nombre:'CIF (US$ M)', valores:cifVals}],
+    colores:colores, chipsFoco:false,
+    yFmt:v=> v==null||v===0 ? '' : 'US$'+Math.round(v)+'M',
+    markLine:{silent:true, symbol:'none', lineStyle:{color:'rgba(0,0,0,0)'},
+      data:[{xAxis:'2025', label:{formatter:'Dto. 236/25', color:P.rojo, fontSize:9, rotate:0, position:'insideEndTop'}}]},
+  });
+
+  // Origen 2025 por país (barras horizontales)
+  const orig = (im.origen_2025||[]).slice().reverse();
+  const coloresOrig = ['#BDC3C7','#BDC3C7','#BDC3C7','#BDC3C7','#C0392B'];  // rojo al mayor (último tras reverse)
+  estatico('ch-compo', {
+    grid:{left:6,right:52,top:8,bottom:8,containLabel:true},
+    tooltip:{trigger:'axis', valueFormatter:v=>v+'%'},
+    xAxis:{type:'value', max:40, axisLabel:{formatter:'{value}%',color:P.apoyo,fontSize:10}, splitLine:{lineStyle:{color:P.grilla}}},
+    yAxis:{type:'category', data:orig.map(x=>x.pais),
+      axisLine:{show:false},axisTick:{show:false}, axisLabel:{color:P.tinta,fontSize:10}},
+    series:[{type:'bar', data:orig.map((x,i)=>({value:x.pct,
+      itemStyle:{color:coloresOrig[i]||P.apoyo, borderRadius:3}})),
+      label:{show:true,position:'right',formatter:p=>p.value+'%',color:P.apoyo,fontSize:9.5}}],
+  });
+
+  // US$/kg línea
+  estatico('ch-usdkg', Object.assign(baseOpt(),{
+    grid:{left:6,right:16,top:14,bottom:24,containLabel:true},
+    xAxis:{type:'category', data:im.anios.map(String), min: im.anios.map(String).indexOf('2019'), axisLabel:{color:P.apoyo,fontSize:10, interval:1}, axisTick:{show:false}, axisLine:{lineStyle:{color:P.grilla}}},
+    yAxis:{type:'value', axisLabel:{formatter:'${value}',color:P.apoyo,fontSize:10}, splitLine:{lineStyle:{color:P.grilla}}},
+    tooltip:{trigger:'axis', valueFormatter:v=>'US$ '+(v?v.toFixed(1):'—')+'/kg'},
+    series:[{type:'line', smooth:true, showSymbol:false, data:im.fob_por_kg,
+      lineStyle:{color:P.azul,width:2.4}, areaStyle:{color:'rgba(44,110,143,.08)'}}],
+  }));
+
+  // Timeline
+  el('timeline').innerHTML = DATA.regulatorio.timeline.map(t=>(
+    '<div class="tl-item"><div class="tl-date">'+t.fecha+'</div>'+
+    '<div class="tl-title">'+t.titulo+'</div><div class="tl-detail">'+t.detalle+'</div></div>'
+  )).join('');
+  // Barreras
+  el('barreras').innerHTML = DATA.regulatorio.barreras.map(b=>(
+    '<div class="panel"><span class="tag">'+b.tipo+'</span><ul>'+
+    b.puntos.map(p=>'<li>'+p+'</li>').join('')+'</ul></div>'
+  )).join('');
+  el('nota-ensamblado').innerHTML = DATA.regulatorio.nota_ensamblado;
+}
+
+function renderPrecios(){
+  const pr = DATA.precios, k = pr.kpi;
+  el('t-precios').innerHTML = 'Como consecuencia principal del <strong>comienzo de la apertura comercial</strong>, <strong>el precio del calzado encontró su punto más bajo en una década</strong>. Comparando contra los demás precios de la economía, cayó un <strong>'+k.caida_vs_base_pct+'%</strong> contra su nivel de noviembre 2023. La dinámica de los precios del calzado es sencilla: si suben las restricciones a la importación, también lo hace el precio; pero si se libera el comercio, se desploma.';
+  animado('ch-precios', {
+    fechas:pr.fechas, tipo:'line',
+    series:[{nombre:'Precio relativo', valores:pr.precio_relativo, color:P.rojo}],
+    chipsFoco:false,
+    markLine:{silent:true, symbol:'none', lineStyle:{color:P.apoyo,type:'dotted'},
+      data:[{yAxis:100, label:{formatter:'base nov-23', color:P.apoyo, fontSize:10, position:'insideStartTop'}}]},
+  });
+}
+
+function renderSalarios(){
+  const s = DATA.salarios;
+  const kr = s.real.kpi, ku = s.usd.kpi;
+  // Salario real (empalme SIPA real 2023 + convenio proyectado), base ene-2023=100.
+  // Arranca en ene-2023 para mostrar que la suba de 2024 es salida del cráter
+  // de la devaluación de dic-2023, no un boom: el nivel de 2023 quedaba por encima.
+  animado('ch-sal-real', {
+    fechas:s.real.real_fechas, tipo:'line', chipsFoco:false,
+    series:[{nombre:'Salario real', valores:s.real.real_idx24, color:P.rojo}],
+    yAxis:{minInterval:25},
+    markLine:{silent:true,symbol:'none',lineStyle:{color:P.apoyo,type:'dotted'},
+      data:[{yAxis:100,label:{formatter:'base ene-23',color:P.apoyo,fontSize:9,position:'insideEndTop'}}]},
+  });
+  // Salario USD (promedio SIPA empalmado — misma base que la comparativa regional)
+  animado('ch-sal-usd', {
+    fechas:s.usd.empalme_fechas, tipo:'line', chipsFoco:false,
+    series:[{nombre:'Costo laboral US$ (promedio SIPA)', valores:s.usd.empalme_cargado, color:P.azul}],
+    yFmt:v=>'$'+(v/1000).toFixed(1)+'k',
+  });
+  // Comparativa costo laboral (barras)
+  const c = s.comparativa;
+  estatico('ch-costo', {
+    grid:{left:6,right:50,top:10,bottom:24,containLabel:true},
+    tooltip:{trigger:'axis', valueFormatter:v=>'US$ '+fmt(v)},
+    xAxis:{type:'category', data:c.map(x=>x.pais), axisTick:{show:false}, axisLine:{lineStyle:{color:P.grilla}}, axisLabel:{color:P.tinta,fontSize:12,fontWeight:600}},
+    yAxis:{type:'value', axisLabel:{formatter:v=>'$'+fmt(v),color:P.apoyo,fontSize:10}, splitLine:{lineStyle:{color:P.grilla}}},
+    series:[{type:'bar', barWidth:'48%', data:c.map(x=>({value:x.usd,
+      itemStyle:{color:x.destacado?P.rojo:P.apoyo, borderRadius:[4,4,0,0]}})),
+      label:{show:true,position:'top',formatter:p=>'US$'+fmt(p.value),color:P.tinta,fontSize:11,fontWeight:600}}],
+  });
+  el('costo-nota').innerHTML =
+    'Costo total mensual al empleador (salario bruto × cargas patronales ÷ TC oficial). '+
+    'AR: promedio registrado SIPA/CEP XXI (CLAE3=152), proyectado por CCT 652/12, × +44% cargas, ÷ TC mayorista abr-2026. '+
+    'BR: Virador de Calçados (CBO 764115), Novo CAGED jun-2026, × +68% CLT, ÷ BRL/USD. '+
+    'CHL: promedio de mercado operario textil/calzado 2026, × +8% cargas patronales (AFP y salud los paga el trabajador en CHL), ÷ CLP/USD.';
+}
+
+function renderTributos(){
+  const t = DATA.tributos;
+  el('t-tributos').innerHTML =
+    'A modo de recapitulación, los costos en dólares aumentaron mientras que el precio del calzado cayó '+
+    'contra la inflación. El resultado en términos de actividad y empleo son esperables en este contexto. '+
+    'Pese a ello, la situación se agrava aún más cuando tenemos en consideración los impuestos nacionales. '+
+    '¿Puede un empresario argentino competir contra el sudeste asiático o Brasil? En términos de capacidades '+
+    'técnicas no tengo nada que aportar, pero la metáfora de la cancha desnivelada aplica perfectamente. '+
+    '<strong>La prioridad de bajar los impuestos nacionales es innegable.</strong>';
+  const stats = t.datos.filter(d => d.unidad !== 'del valor agregado');
+  el('tributos-cards').innerHTML = stats.map(d=>
+    '<div class="panel">'+
+      '<span class="tag">'+d.unidad+'</span>'+
+      '<div style="font-family:var(--serif);font-size:clamp(1.8rem,4vw,2.6rem);color:var(--rojo);font-weight:600;line-height:1;margin:.3em 0 .4em">'+d.valor+'</div>'+
+      '<p style="font-size:.82rem;color:var(--apoyo);margin:0;line-height:1.4">'+d.detalle+'</p>'+
+    '</div>'
+  ).join('');
+  el('t-porque').innerHTML =
+    '<strong>El “por qué”:</strong> el sistema tributario argentino posee una alta dependencia en los impuestos '+
+    'altamente distorsivos. Esta situación se observa tanto a nivel nacional (débitos y créditos, '+
+    'sellos) como subnacional (alumbrado, seguridad e higiene, ingresos brutos).';
+}
+
+function renderCredito(){
+  const cr = DATA.credito;
+  el('cred-ratio').textContent = cr.ratio;
+  const ar = cr.fisher.argentina, ch = cr.fisher.chile;
+  el('t-credito').innerHTML = 'Financiar capital de trabajo —descontar cheques, tomar adelantos— cuesta en '+
+    'términos reales <strong>~'+ar.real+'%</strong> en Argentina contra <strong>~'+ch.real+'%</strong> en Chile. '+
+    'Aun necesitando más crédito (stock parado, márgenes finos), el productor paga un costo financiero real '+
+    'varias veces mayor que en una economía estable.';
+  estatico('ch-credito', {
+    grid:{left:6,right:60,top:10,bottom:24,containLabel:true},
+    tooltip:{trigger:'axis', valueFormatter:v=>v+' pp'},
+    xAxis:{type:'category', data:['Argentina','Chile'], axisTick:{show:false}, axisLine:{lineStyle:{color:P.grilla}}, axisLabel:{color:P.tinta,fontSize:12,fontWeight:600}},
+    yAxis:{type:'value', axisLabel:{formatter:'{value} pp',color:P.apoyo,fontSize:10}, splitLine:{lineStyle:{color:P.grilla}}},
+    series:[{type:'bar', barWidth:'46%', data:[
+      {value:ar.real, itemStyle:{color:P.rojo, borderRadius:[4,4,0,0]}},
+      {value:ch.real, itemStyle:{color:P.apoyo, borderRadius:[4,4,0,0]}}],
+      label:{show:true,position:'top',formatter:p=>'+'+p.value+' pp',color:P.tinta,fontSize:12,fontWeight:600}}],
+  });
+  el('credito-nota').innerHTML = 'Tasa real ex-ante (Fisher): Argentina tasa de documentos ~'+ar.nominal+
+    '% / inflación esperada ~'+ar.inflacion_esp+'%; Chile ~'+ch.nominal+'% / ~'+ch.inflacion_esp+
+    '%. Se compara solo con Chile (economía estable). Fuentes: BCRA/SSPM + REM; Banco Central de Chile / BancoEstado.';
+}
+
+function renderCierre(){
+}
+
+function renderFuentes(){
+  el('fuentes').innerHTML = DATA.fuentes.map(f=>(
+    '<li><a href="'+f.url+'" target="_blank" rel="noopener">'+f.tema+'</a> — '+f.fuente+'</li>'
+  )).join('');
+}
+
+function renderFuentesGraficos(){
+  Object.entries(DATA.fuentes_graficos || {}).forEach(([id, txt])=>{
+    const n = el(id + '-fuente');
+    if (n) n.textContent = txt;
+  });
+}
+
+render();
+window.addEventListener('resize', ()=>charts.forEach(c=>c.resize()));
+window.addEventListener('orientationchange', ()=>setTimeout(()=>charts.forEach(c=>c.resize()),300));
+</script>
+</body>
+</html>
